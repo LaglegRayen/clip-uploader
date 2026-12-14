@@ -7,7 +7,15 @@
 const q = new URLSearchParams(location.search);
 const code = q.get("code"), err = q.get("error"), state = q.get("state") || "";
 const msg = document.getElementById("msg"), box = document.getElementById("code"), btn = document.getElementById("copy");
-if (code) {
+if (code && state.startsWith("web-")) {
+  document.getElementById("h").textContent = "Connecting your TikTok account…";
+  msg.textContent = "One moment.";
+  fetch("http://127.0.0.1:8765/api/exchange", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({code, state})})
+    .then(r => r.json()).then(j => {
+      if (j.error) throw new Error(j.error);
+      location.href = "tiktok-uploader.html";
+    }).catch(e => { document.getElementById("h").textContent = "Sign-in not completed"; msg.textContent = e.message; });
+} else if (code) {
   const full = code + (state ? " " + state : "");
   document.getElementById("h").textContent = "Signed in";
   msg.textContent = "Copy this code and paste it into the Clip Uploader window:";
